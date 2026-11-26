@@ -4,6 +4,7 @@ Started: 2026-11-26 · Target: ready in ~2 months (late January 2027)
 
 | File | What's in it |
 |------|--------------|
+| [reference-summary.md](reference-summary.md) | Condensed notes from the 3 course PDFs |
 | [progress.md](progress.md) | Plan, deadlines, what's done, weak spots |
 | [glossary.md](glossary.md) | Terms and concepts in plain language |
 | [cheatsheet.md](cheatsheet.md) | Shortcuts, menus, step-by-step procedures |
@@ -12,6 +13,6 @@ Started: 2026-11-26 · Target: ready in ~2 months (late January 2027)
 | `sources/` | Manuals, project briefs, transcripts |
 
 ## Software
-- **Name / version:** _TBD_
-- **Machine / controller:** _TBD_
+- **Name / version:** EcoStruxure Machine Expert – Basic V1.2 SP1 (doc) — ⚠️ confirm vs full Machine Expert for M241
+- **Machine / controller:** Modicon M241 (TM241…) + HMI Harmony STM6 HMISTM6400 (7")
 - **Course / instructor:** _TBD_

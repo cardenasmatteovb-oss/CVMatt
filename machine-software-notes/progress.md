@@ -14,6 +14,7 @@
 | Date | Topics covered | Confidence (1–5) | Next |
 |------|----------------|------------------|------|
 | 2026-11-26 | Setup, study plan | – | Send docs + project brief |
+| 2026-11-26 | Docs received & summarized (Basic guide, M241 HW, STM6 HMI) | – | Assignment next |
 
 ## Weak spots to revisit
 - 
