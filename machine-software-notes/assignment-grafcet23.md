@@ -59,7 +59,7 @@
 <!-- Write your equations here, Claude will review -->
 | Step | My equation | Reviewed? |
 |---|---|---|
-| E0 | | |
+| E0 | `[(E15*D0.9)*/E1)` → fix: E10 not E15, add +E0 self-hold, add first-scan init | 1st try ❌ |
 | E1 | | |
 | E2 | | |
 | E3 | | |
