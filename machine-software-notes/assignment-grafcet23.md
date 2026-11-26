@@ -61,7 +61,7 @@
 |---|---|---|
 | E0 | `[(E15*D0.9)*/E1)` → fix: E10 not E15, add +E0 self-hold, add first-scan init | 1st try ❌ |
 | E1 | | |
-| E2 | | |
+| E2 | `[(E1*D0.8)+E2)*/E3]` → logic ✅, brackets: `[(E1*D0.8)+E2]*/E3` | ✅ (brackets) |
 | E3 | | |
 | E4 | | |
 | E5 | | |
