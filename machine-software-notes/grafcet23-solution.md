@@ -105,3 +105,15 @@ Action : `|--[Et02]--+----------( CylPrincMonte )--|` avec `[Et03]` et `[Et04]` 
 4. **Compteur C10 remis à 0 hors étape 7** : sinon, au 2e passage, C10 est déjà à 1 et E7 passe directement à E8.
 6. **Distributeurs bistables (SolA+/SolA−, SolB+/SolB−)** : les sorties ne sont actives que dans leurs étapes (ex. porte fermée = E1 seulement). Ça suppose des distributeurs bistables (double solénoïde) qui gardent leur position. Si un distributeur est monostable (à ressort), il faut maintenir la sortie sur toutes les étapes concernées.
 5. **GO_Mauto** est une variable globale (à piloter par l'IHM ou à forcer pour tester).
+
+## Pourquoi E8 = [(E7·C10) + E8] · /E3 · /E9 ? (question du 2026-12-01)
+Règle : une étape est désactivée par **chacune de ses étapes suivantes**. E8 en a deux : E3 (si D10 < D15) et E9 (si D10 = D15).
+Même logique que E5 · /E6 · /E7 (divergence en OU).
+
+Simulation (format du prof, réseau par réseau) :
+- **Avec /E3 · /E9** : 3 retours vers E3, puis E9 → E10 → E0. ✅
+- **Sans /E3** : E8 reste active pendant la boucle, il y a plusieurs étapes actives en même temps, et D10 n'est plus jamais incrémenté (pas de nouveau front montant). ❌
+- **Sans /E9** : E8 reste active jusqu'en E0, où D10 est remis à 0 → `E8·(D10<D15)` réactive E3 →
+  **la machine redémarre toute seule sans les boutons 2 mains**. ❌ Dangereux.
+
+Si le prof propose une autre forme, noter ici son équation exacte pour comparer.
