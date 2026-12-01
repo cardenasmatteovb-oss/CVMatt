@@ -21,7 +21,7 @@ VAR
 
     // ---- Réceptivités (transitions) : Txy = de l'étape x vers l'étape y ----
     T0_1, T1_2, T2_3, T3_4, T4_5, T5_6, T5_7 : BOOL;
-    T6_9, T7_8, T8_7, T8_9, T9_10, T10_0     : BOOL;
+    T6_9, T7_8, T8_3, T8_9, T9_10, T10_0     : BOOL;
 
     // ---- Temporisateurs / compteur / front ----
     T0     : TON;            // TIM 0 #49 : maintien haute pression
@@ -42,7 +42,7 @@ T5_6  := Et05 AND NOT CaptDef AND Press0;                // /D0.7*D0.4
 T5_7  := Et05 AND CaptDef AND Press0;                    // D0.7*D0.4
 T6_9  := Et06 AND T1.Q;                                  // T1
 T7_8  := Et07 AND C10.Q;                                 // C10
-T8_7  := Et08 AND (Cmpt_envel < DataMemory15);           // < D10 D15
+T8_3  := Et08 AND (Cmpt_envel < DataMemory15);           // < D10 D15 : retour à l'étape 3
 T8_9  := Et08 AND (Cmpt_envel = DataMemory15);           // = D10 D15
 T9_10 := Et09 AND RsPrincBas;                            // D0.3
 T10_0 := Et10 AND RsPorteBasse;                          // D0.9
@@ -51,12 +51,12 @@ T10_0 := Et10 AND RsPorteBasse;                          // D0.9
 Et00 := (bInit OR T10_0 OR Et00) AND NOT T0_1;
 Et01 := (T0_1  OR Et01) AND NOT T1_2;
 Et02 := (T1_2  OR Et02) AND NOT T2_3;
-Et03 := (T2_3  OR Et03) AND NOT T3_4;
+Et03 := (T2_3  OR T8_3 OR Et03) AND NOT T3_4;            // 2 activations (boucle depuis E8)
 Et04 := (T3_4  OR Et04) AND NOT T4_5;
 Et05 := (T4_5  OR Et05) AND NOT (T5_6 OR T5_7);          // divergence en OU
 Et06 := (T5_6  OR Et06) AND NOT T6_9;
-Et07 := (T5_7  OR T8_7 OR Et07) AND NOT T7_8;            // 2 activations (boucle)
-Et08 := (T7_8  OR Et08) AND NOT (T8_7 OR T8_9);          // 2 sorties possibles
+Et07 := (T5_7  OR Et07) AND NOT T7_8;
+Et08 := (T7_8  OR Et08) AND NOT (T8_3 OR T8_9);          // 2 sorties possibles
 Et09 := (T6_9  OR T8_9 OR Et09) AND NOT T9_10;           // convergence en OU
 Et10 := (T9_10 OR Et10) AND NOT T10_0;
 

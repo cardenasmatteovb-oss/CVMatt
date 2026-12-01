@@ -1,7 +1,8 @@
 # Grafcet 23 – Équations complètes + code Machine Expert
 
 > Explications ligne par ligne à venir (prochaine séance). Code vérifié par simulation
-> scan par scan : cycle pièce OK (3 boucles E7↔E8) et pièce NOK (lumière d'erreur) sans blocage.
+> scan par scan : cycle pièce OK (3 retours E8 → E3) et pièce NOK (lumière d'erreur) sans blocage.
+> **Correction 2026-12-01** : la boucle `< D10 D15` remonte à l'**étape 3** (et non 7).
 
 ## Réceptivités
 | Transition | Condition | Signification |
@@ -15,7 +16,7 @@
 | 5 → 7 | D0.7 · D0.4 | déformation OK + pression 0 |
 | 6 → 9 | T1 | tempo erreur écoulée |
 | 7 → 8 | C10 | 24 × 1/8 tour comptés |
-| 8 → 7 | D10 < D15 | encore des cycles à faire |
+| 8 → 3 | D10 < D15 | encore des cycles à faire → on recommence la mise en pression |
 | 8 → 9 | D10 = D15 | nombre de cycles atteint |
 | 9 → 10 | D0.3 | cyl. principal bas |
 | 10 → 0 | D0.9 | porte basse (ouverte) |
@@ -26,19 +27,17 @@
 | E0 | E0 = [(E10·D0.9) + 1erCycle + E0] · /E1 |
 | E1 | E1 = [(E0·D0.A·D0.B·24.01·D0.0) + E1] · /E2 |
 | E2 | E2 = [(E1·D0.8) + E2] · /E3 |
-| E3 | E3 = [(E2·D0.2) + E3] · /E4 |
+| E3 | E3 = [(E2·D0.2) + (E8·(D10<D15)) + E3] · /E4 |
 | E4 | E4 = [(E3·D0.6) + E4] · /E5 |
 | E5 | E5 = [(E4·T0) + E5] · /E6 · /E7 |
 | E6 | E6 = [(E5·/D0.7·D0.4) + E6] · /E9 |
-| E7 | E7 = [(E5·D0.7·D0.4) + (E8·(D10<D15)) + E7] · /(E7·C10) ⚠️ |
-| E8 | E8 = [(E7·C10) + E8] · /(E8·(D10<D15)) · /(E8·(D10=D15)) ⚠️ |
+| E7 | E7 = [(E5·D0.7·D0.4) + E7] · /E8 |
+| E8 | E8 = [(E7·C10) + E8] · /E3 · /E9 |
 | E9 | E9 = [(E6·T1) + (E8·(D10=D15)) + E9] · /E10 |
 | E10 | E10 = [(E9·D0.3) + E10] · /E0 |
 
-⚠️ **E7 / E8 : exception à la règle « /étape suivante ».**
-Pour une boucle de 2 étapes qui se suivent, `E7·/E8` et `E8·/E7` se bloquent mutuellement : E8 ne peut
-jamais s'activer tant que E7 est active, donc on reste coincé en E7 pour toujours (vérifié en simulation). La solution :
-désactiver par la **réceptivité de sortie** (étape · condition) au lieu de l'étape suivante.
+**Boucle E8 → E3** : E3 a 2 activations (depuis E2 et depuis E8), E8 a 2 désactivations (E3 ou E9).
+À retenir : si une boucle reliait 2 étapes **consécutives** (ex. E8 → E7), la forme « /étape suivante » se bloquerait (E7·/E8 et E8·/E7 s'empêchent mutuellement). Il faudrait alors désactiver par la réceptivité.
 
 ## Équations des actions / sorties
 | Sortie | Adresse | Équation |
@@ -89,11 +88,11 @@ Fichiers : [`code/GVL.st`](code/GVL.st) et [`code/P_GrPrinc.st`](code/P_GrPrinc.
 | SolPression | D101.4 | %QX5.4 |
 
 ### Si le prof exige du LADDER (comme ses captures)
-Même logique, un réseau par ligne de code. Exemple étape 7 :
+Même logique, un réseau par ligne de code. Exemple étape 3 (2 activations) :
 ```
-|--[T5_7]--+--[/T7_8]--------( Et07 )--|
-|--[T8_7]--+
-|--[Et07]--+
+|--[T2_3]--+--[/T3_4]--------( Et03 )--|
+|--[T8_3]--+
+|--[Et03]--+
 ```
 Réceptivité : `|--[Et07]--[C10.Q]--------( T7_8 )--|`
 Action : `|--[Et02]--+----------( CylPrincMonte )--|` avec `[Et03]` et `[Et04]` en parallèle.
@@ -103,5 +102,6 @@ Action : `|--[Et02]--+----------( CylPrincMonte )--|` avec `[Et03]` et `[Et04]` 
 2. **D10 remis à 0 à l'étape 0** : le Grafcet ne le montre pas, mais sans remise à zéro, au 2e cycle
    D10 > D15 → ni `<` ni `=` → blocage en E8.
 3. **D15 = 3** par défaut (valeur de référence non donnée).
-4. **Compteur C10 remis à 0 hors étape 7** : sinon C10 reste à 1 et la boucle saute directement en E8.
+4. **Compteur C10 remis à 0 hors étape 7** : sinon, au 2e passage, C10 est déjà à 1 et E7 passe directement à E8.
+6. **Distributeurs bistables (SolA+/SolA−, SolB+/SolB−)** : les sorties ne sont actives que dans leurs étapes (ex. porte fermée = E1 seulement). Ça suppose des distributeurs bistables (double solénoïde) qui gardent leur position. Si un distributeur est monostable (à ressort), il faut maintenir la sortie sur toutes les étapes concernées.
 5. **GO_Mauto** est une variable globale (à piloter par l'IHM ou à forcer pour tester).
