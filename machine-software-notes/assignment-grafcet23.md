@@ -70,3 +70,15 @@
 | E8 | | |
 | E9 | | |
 | E10 | | |
+
+## Revue du travail du 2026-12-02 (photos Excel + Machine Expert)
+Projet : `Séquentiel Gr103 (2).project`, Machine Expert **V2.6**, contrôleur **TM241CE24R**, POU `P_GrPrinc` + `SR_Main` dans MAST, onglets DI / DQ / GVL.
+- Excel E0 : parenthèse ouvrante toujours manquante → `[(E10*D0.9) + 1erCycle + E0] */E1`.
+- Excel actions : écrites **par étape** (`100.2*101.4`) au lieu de **par sortie** (`CylPrincMonte = E2+E3+E4`, comme l'exemple du prof `CylPri=E2`). Le `*` veut dire ET : `100.2*101.4` se lit « 100.2 ET 101.4 », pas une liste.
+- Excel étape 4 : « 4.9 s » → **0.49 s** (`#49`).
+- ME : un chercher-remplacer `Et`→`E3t` a aussi changé les commentaires (« grafcE3t »).
+- ME : `Timer0000 : INT` / `Timer0001 : INT` → les tempos doivent être des **TON** (`T0 : TON;`).
+- ME : `DataMemory15 : INT := 15` → 15 cycles complets. À confirmer avec le prof (D15 est une adresse, sa valeur n'est pas donnée).
+- ME : manque `Cmpt_envel : INT;` (D10) et le compteur `C10 : CTU;`.
+- ME : `P_GrPrinc` souligné en rouge dans l'arbre → erreur de compilation à vérifier.
+- PDF du prof : il veut probablement les sorties dans un POU séparé, avec les modes Auto/Init/Manuel (voir prof-methods.md).

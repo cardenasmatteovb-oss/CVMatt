@@ -117,3 +117,13 @@ Simulation (format du prof, réseau par réseau) :
   **la machine redémarre toute seule sans les boutons 2 mains**. ❌ Dangereux.
 
 Si le prof propose une autre forme, noter ici son équation exacte pour comparer.
+
+## D10 et D15 : la boucle après l'étape 8 (expliqué le 2026-12-02)
+- **D10 = Cmpt_envel** = combien de cycles « pression + torsion » on a **déjà faits**.
+- **D15 = DataMemory15** = combien de cycles on **veut** (la cible).
+- En E8 : `@++B D10` → D10 + 1, **une seule fois** (le `@` = front montant). Sans le `@`, D10 augmenterait à chaque scan (des centaines de fois).
+- Sortie de E8 (2 transitions **exclusives**) :
+  - `D10 < D15` → pas fini → retour à **E3** (la flèche arrive entre la transition D0.2 et l'étape 3 : on refait pression, maintien, relâchement, torsion).
+  - `D10 = D15` → fini → **E9** (descente) puis E10 (porte).
+- Exemple avec D15 = 3 : passage 1 → D10=1 (<3, retour E3) ; passage 2 → D10=2 (<3, retour E3) ; passage 3 → D10=3 (=3 → E9).
+- Piège : si D10 > D15, aucune des deux n'est vraie → blocage en E8. D'où la remise à 0 de D10 en E0 (ou utiliser `>=` au lieu de `=`).

@@ -7,6 +7,7 @@ Started: 2026-11-26 · Target: ready in ~2 months (late January 2027)
 | [reference-summary.md](reference-summary.md) | Condensed notes from the 3 course PDFs |
 | [assignment-grafcet23.md](assignment-grafcet23.md) | Assignment: Grafcet 23 → equations → ladder (AS + ME) |
 | [grafcet23-solution.md](grafcet23-solution.md) | Équations E0–E10 + code Machine Expert (code/) |
+| [prof-methods.md](prof-methods.md) | Méthodes du prof : SFC, qualificatifs, transitions, format des sorties |
 | [progress.md](progress.md) | Plan, deadlines, what's done, weak spots |
 | [glossary.md](glossary.md) | Terms and concepts in plain language |
 | [cheatsheet.md](cheatsheet.md) | Shortcuts, menus, step-by-step procedures |

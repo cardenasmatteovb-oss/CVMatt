@@ -17,6 +17,8 @@
 | 2026-11-26 | Docs received & summarized (Basic guide, M241 HW, STM6 HMI) | – | Assignment next |
 | 2026-11-26 | Grafcet 23: tried E0, E2 (method OK, brackets/self-hold to fix) | 3 | E5 |
 | 2026-12-01 | Full solution E0–E10 + Machine Expert code received | – | Explain the code line by line |
+| 2026-12-01 | Fixed loop: D10<D15 returns to E3 (not E7); E8 = ·/E3·/E9 | – | |
+| 2026-12-02 | Excel filled + ME vars started; prof PDFs (SFC actions/transitions, output pattern) | – | D10/D15 loop, output equations per output, timers as TON |
 
 ## Weak spots to revisit
 - 
