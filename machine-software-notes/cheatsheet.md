@@ -1,5 +1,36 @@
 # Cheat Sheet
 
+## Machine Expert (complet, Logic Builder V25) – raccourcis ladder
+⚠ Ce sont les raccourcis CODESYS par défaut. Vérifie-les dans **Outils > Personnaliser > Clavier** (les lignes qui finissent par « ? » sont les moins sûres).
+
+| Raccourci | Action |
+|---|---|
+| **Ctrl+I** | Nouveau réseau |
+| **Ctrl+K** | Contact (NO) |
+| **Ctrl+R** | Contact **en parallèle** (sous la sélection) |
+| **Ctrl+A** | Bobine |
+| **Ctrl+N** | Inverser : NO→**NF**, bobine→bobine inverse |
+| **Ctrl+M** | Bobine Set → Reset → normale (bascule) ? |
+| **Ctrl+E** | Front montant / descendant (bascule) ? |
+| **Ctrl+B** | Bloc (TON, CTU, ADD…) |
+| **F2** | Assistant de saisie (choisir la variable dans une liste) |
+| **Shift+F2** | Déclaration automatique d'une variable |
+| **F11** | Compiler |
+| **Alt+F8 / Ctrl+F8** | Connexion / déconnexion (simulation ou automate) |
+| **F5 / Shift+F5** | Démarrer / arrêter l'automate |
+| **Ctrl+F7 / F7 / Alt+F7** | Écrire valeurs / forcer / annuler le forçage |
+
+### Réseau d'étape en 30 s : `E3 = [(E2·T) + E3]·/E4`
+1. **Ctrl+I** → nouveau réseau
+2. **Ctrl+K** → tape `E3t02` → Entrée
+3. **Ctrl+K** → tape la transition → Entrée
+4. Shift+clic sur les 2 contacts → **Ctrl+R** → tape `E3t03` (auto-maintien en parallèle autour des 2)
+5. Clique à droite de la branche → **Ctrl+K**, puis **Ctrl+N** → tape `E3t04` (NF **en série**)
+6. **Ctrl+A** → tape `E3t03` (bobine)
+7. Copie le réseau (Ctrl+C / Ctrl+V) et change seulement les noms pour l'étape suivante. C'est le plus rapide pour E0→E10.
+
+Astuce : en tapant un nom, les premières lettres + **Ctrl+Espace** complètent la variable.
+
 ## Machine Expert – Basic: keyboard shortcuts (ladder editor)
 | Shortcut | Action |
 |----------|--------|
