@@ -9,6 +9,46 @@ Les transitions sont **dans** les réseaux d'étapes (contacts d'entrées, `T0.Q
 Valeurs décidées (2026-12-03) : T0 = 4.9 s, T1 = 10 s, D15 = 5 passages (5 × 3 tours = 15 tours),
 C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bistables, GO_M_Auto dans le GVL.
 
+## VAR et GVL prêts à coller (version ladder)
+```
+PROGRAM P_GrPrinc
+VAR
+    // ---- Étapes du Grafcet 23 ----
+    Et00 : BOOL; // Attente
+    Et01 : BOOL; // Fermer la porte et éteindre Lum Err
+    Et02 : BOOL; // Monter le cyl principal
+    Et03 : BOOL; // Mise en haute pression 5300 lbs
+    Et04 : BOOL; // Maintien 4.9 s haute pression
+    Et05 : BOOL; // Réduire pression 0 lbs
+    Et06 : BOOL; // Activer lumière d'erreur
+    Et07 : BOOL; // Activer moteur de torsion (3 tours)
+    Et08 : BOOL; // Compter les passages
+    Et09 : BOOL; // Descendre cyl principal
+    Et10 : BOOL; // Ouvrir la porte
+
+    // ---- Minuteries / compteur / front ----
+    T0     : TON;    // TIM 0 #49 : 4.9 s haute pression (étape 4)
+    T1     : TON;    // TIM 1 #10 : 10 s lumière d'erreur (étape 6)
+    C10    : CTU;    // CNT 10 #24 : 24 x 1/8 de tour = 3 tours (étape 7)
+    rtEt08 : R_TRIG; // Front montant de Et08 : D10 + 1 une seule fois
+
+    // ---- Comparaisons (réseaux 0a / 0b) ----
+    D10_Inf_D15  : BOOL; // Cmpt_envel < DataMemory15 : il reste des passages (→ E3)
+    D10_Egal_D15 : BOOL; // Cmpt_envel = DataMemory15 : fini (→ E9)
+
+    // ---- Premier cycle (méthode du prof) ----
+    Fs : BOOL; // FALSE au démarrage : /Fs active E0, puis Et00 → (S) Fs
+END_VAR
+```
+```
+VAR_GLOBAL
+    GO_M_Auto    : BOOL;      // D024.01 : mode opérateur automatique
+    Cmpt_envel   : INT;       // D10 / M10 : passages déjà faits (0 à 5)
+    DataMemory15 : INT := 5;  // D15 / M15 : cible = 5 passages x 3 tours = 15 tours
+END_VAR
+```
+Les entrées/sorties ne vont pas dans le VAR : elles se nomment dans I/O Mapping (Module_1 / Module_2).
+
 ## Checklist : tout ce que le grafcet exige
 | Élément du grafcet | Réseau(x) |
 |---|---|
