@@ -11,7 +11,7 @@ VAR
     Et01 : BOOL;   // Fermer la porte, éteindre la lumière d'erreur
     Et02 : BOOL;   // Monter le cylindre principal
     Et03 : BOOL;   // Mise en haute pression jusqu'à 5300 lbs
-    Et04 : BOOL;   // Maintien 0.49 s haute pression
+    Et04 : BOOL;   // Maintien 4.9 s haute pression
     Et05 : BOOL;   // Réduire la pression à 0 lbs
     Et06 : BOOL;   // Activer la lumière d'erreur
     Et07 : BOOL;   // Activer le moteur de torsion
@@ -26,14 +26,14 @@ VAR
     // ---- Temporisateurs / compteur / front ----
     T0     : TON;            // TIM 0 #49 : maintien haute pression
     T1     : TON;            // TIM 1 #10 : temporisation lumière d'erreur
-    C10    : CTU;            // CNT 10 #24 : 24 x 1/8 de tour = 3 tours
+    C10    : CTU;            // CNT 10 #24 : 24 x 1/8 de tour = 3 tours (remis à 0 à chaque passage)
     rtEt08 : R_TRIG;         // @ : front montant de l'étape 8 (pour ++B D10)
 
     bInit  : BOOL := TRUE;   // VRAI seulement au premier cycle (active l'étape 0)
 END_VAR
 
 (* ---------- 1) RÉCEPTIVITÉS (calculées AVANT de changer les étapes) ---------- *)
-T0_1  := Et00 AND BoutonMain1 AND BoutonMain2 AND GO_Mauto AND Ph_PresPiece; // D0.A*D0.B*24.01*D0.0
+T0_1  := Et00 AND BoutonMain1 AND BoutonMain2 AND GO_M_Auto AND Ph_PresPiece; // D0.A*D0.B*24.01*D0.0
 T1_2  := Et01 AND RsPortehaute;                          // D0.8
 T2_3  := Et02 AND RsPrincHaut;                           // D0.2
 T3_4  := Et03 AND PresAtt;                               // D0.6
@@ -72,9 +72,9 @@ CylPorteOuv   := Et10;                       // 100.6 SolB+
 IF Et06 THEN LumErr := TRUE;  END_IF
 IF Et01 THEN LumErr := FALSE; END_IF
 
-// Temporisateurs (TIM base 0.01 s : #49 = 0.49 s, #10 = 0.10 s -> à confirmer)
-T0(IN := Et04, PT := T#490MS);
-T1(IN := Et06, PT := T#100MS);
+// Temporisateurs : TIM 0 #49 = 4.9 s, TIM 1 #10 = 10 s (confirmé)
+T0(IN := Et04, PT := T#4900MS);
+T1(IN := Et06, PT := T#10S);
 
 // Compteur de 1/8 de tour : compte en étape 7, remis à 0 hors de l'étape 7
 C10(CU := Et07 AND Ph_CompteTour, RESET := NOT Et07, PV := 24);

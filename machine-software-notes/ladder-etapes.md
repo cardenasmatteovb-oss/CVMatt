@@ -1,7 +1,48 @@
-# Grafcet 23 – Les 11 réseaux d'étapes en ladder (E0 → E10)
+# Grafcet 23 – Ladder complet de P_GrPrinc (Machine Expert)
 
-Légende : `] [` = contact NO, `]/[` = contact NF, `( X )` = bobine, `(R)` = bobine Reset.
-Chaque réseau suit la même forme : **[ Activation(s) OU auto-maintien ] → NF de l'étape suivante → bobine**.
+Légende : `] [` = contact NO, `]/[` = contact NF, `( X )` = bobine, `(S)` / `(R)` = bobine Set / Reset.
+Forme de chaque étape : **[ (étape d'avant · transition) OU auto-maintien ] → NF étape(s) suivante(s) → bobine**.
+Les transitions sont **dans** les réseaux d'étapes (contacts d'entrées, `T0.Q`, `T1.Q`, `C10.Q`, `bBoucle`, `bFini`).
+
+Valeurs décidées (2026-12-03) : T0 = 4.9 s, T1 = 10 s, D15 = 5 passages (5 × 3 tours = 15 tours),
+C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bistables, GO_M_Auto dans le GVL.
+
+## Checklist : tout ce que le grafcet exige
+| Élément du grafcet | Réseau(x) |
+|---|---|
+| 11 étapes E0 → E10 | Réseaux E0 … E10 |
+| 13 transitions | voir le tableau suivant |
+| TIM 0 #49 (étape 4) | Action A1 – T0 |
+| TIM 1 #10 (étape 6) | Action A2 – T1 |
+| CNT 10 #24 sur D0.1 (étape 7) | Action A3 – C10 |
+| @++B D10 (étape 8) | Action A4 – R_TRIG + ADD |
+| = D10 D15 / < D10 D15 | Réseau 0 – LT / EQ |
+| Remise à 0 de D10 (nouveau cycle) | Action A5 – MOVE |
+| 100.2, 100.3, 100.5, 100.6, 100.7, 101.4 | Sorties S1 … S6 |
+| SET 101.1 (E6) / RSET 101.1 (E1) | Sortie S7 – LumErr |
+| Démarrage | `bInit` dans E0 + réseau final |
+
+| Transition | Condition | Contacts | Dans le réseau |
+|---|---|---|---|
+| 0 → 1 | D0.A·D0.B·24.01·D0.0 | BoutonMain1, BoutonMain2, GO_M_Auto, Ph_PresPiece | E1 |
+| 1 → 2 | D0.8 | RsPortehaute | E2 |
+| 2 → 3 | D0.2 | RsPrincHaut | E3 |
+| 3 → 4 | D0.6 | PresAtt | E4 |
+| 4 → 5 | T0 | T0.Q | E5 |
+| 5 → 6 | /D0.7·D0.4 | ]/[ CaptDef, Press0 | E6 |
+| 5 → 7 | D0.7·D0.4 | CaptDef, Press0 | E7 |
+| 6 → 9 | T1 | T1.Q | E9 |
+| 7 → 8 | C10 | C10.Q | E8 |
+| 8 → 3 | D10 < D15 | bBoucle | E3 |
+| 8 → 9 | D10 = D15 | bFini | E9 |
+| 9 → 10 | D0.3 | RsPrincBas | E10 |
+| 10 → 0 | D0.9 | RsPorteBasse | E0 |
+
+## Ordre des réseaux dans P_GrPrinc
+1. Réseau 0 (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Fin du 1er cycle
+
+VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; bBoucle, bFini : BOOL ; bInit : BOOL := TRUE.
+GVL : GO_M_Auto : BOOL ; Cmpt_envel : INT ; DataMemory15 : INT := 5.
 
 ## Réseau 0 – Comparaisons D10 / D15 (avant les étapes)
 Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les étapes.
@@ -130,8 +171,112 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
  |---] [-------------------+
 ```
 
-## Dernier réseau du POU – fin du 1er cycle
+## Actions
+
+### A1 – T0 : maintien haute pression (TIM 0 #49 = 4.9 s)
 ```
-     bInit                                        bInit
- |---] [------------------------------------------(R)------|
+                     T0
+                 +---------+
+     Et04        |   TON   |
+ |---] [---------|IN      Q|---      (T0.Q → transition 4 → 5, réseau E5)
+                 |         |
+      T#4900MS --|PT     ET|---
+                 +---------+
+```
+
+### A2 – T1 : lumière d'erreur (TIM 1 #10 = 10 s)
+```
+                     T1
+                 +---------+
+     Et06        |   TON   |
+ |---] [---------|IN      Q|---      (T1.Q → transition 6 → 9, réseau E9)
+                 |         |
+         T#10S --|PT     ET|---
+                 +---------+
+```
+
+### A3 – C10 : 24 × 1/8 de tour = 3 tours (CNT 10 #24, entrée D0.1)
+```
+                                C10
+                           +---------+
+     Et07   Ph_CompteTour  |   CTU   |
+ |---] [-------] [---------|CU      Q|---      (C10.Q → transition 7 → 8, réseau E8)
+                    Et07 --o RESET   |         (o = entrée inversée : reset quand Et07 = 0)
+                      24 --|PV     CV|---      (CV = 0…24 : huitièmes de tour faits)
+                           +---------+
+```
+
+### A4 – @++B D10 : +1 une seule fois en entrant en E8
+```
+                  rtEt08
+               +----------+        +---------------+
+     Et08      |  R_TRIG  |        |      ADD      |
+ |---] [-------|CLK      Q|--------|EN          ENO|
+               +----------+        |               |
+                      Cmpt_envel --|IN1         OUT|-- Cmpt_envel
+                               1 --|IN2            |
+                                   +---------------+
+```
+
+### A5 – Remise à 0 du compteur de passages (nouveau cycle = E0)
+```
+                   +---------------+
+     Et00          |     MOVE      |
+ |---] [-----------|EN          ENO|
+                0 -|IN          OUT|-- Cmpt_envel
+                   +---------------+
+```
+
+## Sorties (OU des étapes, chaque sortie écrite une seule fois)
+
+### S1 – CylPrincMonte (100.2, SolA−) = E2 + E3 + E4
+```
+     Et02                                   CylPrincMonte
+ |---] [---+--------------------------------( )------|
+     Et03  |
+ |---] [---+
+     Et04  |
+ |---] [---+
+```
+### S2 – CylPrincDesc (100.3, SolA+) = E5 + E9
+```
+     Et05                                   CylPrincDesc
+ |---] [---+--------------------------------( )------|
+     Et09  |
+ |---] [---+
+```
+### S3 – CylRotation (100.5) = E7
+```
+     Et07                                   CylRotation
+ |---] [------------------------------------( )------|
+```
+### S4 – CylPorteOuv (100.6, SolB+) = E10
+```
+     Et10                                   CylPorteOuv
+ |---] [------------------------------------( )------|
+```
+### S5 – CylPorteFerm (100.7, SolB−) = E1
+```
+     Et01                                   CylPorteFerm
+ |---] [------------------------------------( )------|
+```
+### S6 – SolPression (101.4) = E3 + E4
+```
+     Et03                                   SolPression
+ |---] [---+--------------------------------( )------|
+     Et04  |
+ |---] [---+
+```
+### S7 – LumErr (101.1) : SET en E6, RSET en E1
+```
+     Et06                                   LumErr
+ |---] [------------------------------------(S)------|
+     Et01                                   LumErr
+ |---] [------------------------------------(R)------|
+```
+
+## Fin du 1er cycle (dernier réseau)
+```
+     bInit                                  bInit
+ |---] [------------------------------------(R)------|
 ```

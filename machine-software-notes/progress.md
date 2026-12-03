@@ -19,6 +19,7 @@
 | 2026-12-01 | Full solution E0–E10 + Machine Expert code received | – | Explain the code line by line |
 | 2026-12-01 | Fixed loop: D10<D15 returns to E3 (not E7); E8 = ·/E3·/E9 | – | |
 | 2026-12-02 | Excel filled + ME vars started; prof PDFs (SFC actions/transitions, output pattern) | – | D10/D15 loop, output equations per output, timers as TON |
+| 2026-12-03 | Décisions : T0 4.9 s, T1 10 s, D15 = 5 passages (15 tours), C10 reset chaque passage, D10 reset en E0, bistables. Ladder complet (étapes + actions + sorties) | – | Séances A→F : un réseau à la fois |
 
 ## Weak spots to revisit
 - 

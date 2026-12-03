@@ -11,7 +11,7 @@
 | 1 → 2 | D0.8 | porte haute (fermée) |
 | 2 → 3 | D0.2 | cyl. principal haut |
 | 3 → 4 | D0.6 | pression 5300 atteinte |
-| 4 → 5 | T0 | 0.49 s écoulées |
+| 4 → 5 | T0 | 4.9 s écoulées |
 | 5 → 6 | /D0.7 · D0.4 | déformation PAS OK + pression 0 |
 | 5 → 7 | D0.7 · D0.4 | déformation OK + pression 0 |
 | 6 → 9 | T1 | tempo erreur écoulée |
@@ -49,7 +49,7 @@
 | CylRotation | 100.5 | = E7 |
 | CylPorteOuv (SolB+) | 100.6 | = E10 |
 | LumErr | 101.1 | SET par E6, RSET par E1 |
-| T0 (TIM 0 #49) | – | entrée = E4, 0.49 s |
+| T0 (TIM 0 #49) | – | entrée = E4, 4.9 s |
 | T1 (TIM 1 #10) | – | entrée = E6 (base de temps à confirmer) |
 | C10 (CNT 10 #24) | – | compte D0.1 pendant E7, reset hors E7 |
 | D10 (@++B) | – | +1 sur front montant de E8, remis à 0 en E0 |
@@ -97,14 +97,14 @@ Même logique, un réseau par ligne de code. Exemple étape 3 (2 activations) :
 Réceptivité : `|--[Et07]--[C10.Q]--------( T7_8 )--|`
 Action : `|--[Et02]--+----------( CylPrincMonte )--|` avec `[Et03]` et `[Et04]` en parallèle.
 
-## Choix que j'ai faits (à confirmer avec le prof)
-1. **T1 = 0.10 s** : base 0.01 s déduite de `#49 = 0.49 s`. Si la base est 0.1 s → T#1S.
+## Choix et décisions (validés avec toi le 2026-12-03)
+1. **Temps (confirmé 2026-12-03)** : T0 = TIM 0 #49 = **4.9 s** (T#4900MS), T1 = TIM 1 #10 = **10 s** (T#10S).
 2. **D10 remis à 0 à l'étape 0** : le Grafcet ne le montre pas, mais sans remise à zéro, au 2e cycle
    D10 > D15 → ni `<` ni `=` → blocage en E8.
-3. **D15 = 3** par défaut (valeur de référence non donnée).
-4. **Compteur C10 remis à 0 hors étape 7** : sinon, au 2e passage, C10 est déjà à 1 et E7 passe directement à E8.
+3. **D15 = 5 (confirmé)** : +1 par passage, 5 passages x 3 tours = 15 tours. M10/M15 du tableau = mêmes variables (Cmpt_envel, DataMemory15).
+4. **Compteur C10 remis à 0 hors étape 7** : sinon, au 2e passage, C10 est déjà à 24 (C10.Q vrai) et E7 passe directement à E8 sans torsion. Confirmé : RESET = NOT Et07.
 6. **Distributeurs bistables (SolA+/SolA−, SolB+/SolB−)** : les sorties ne sont actives que dans leurs étapes (ex. porte fermée = E1 seulement). Ça suppose des distributeurs bistables (double solénoïde) qui gardent leur position. Si un distributeur est monostable (à ressort), il faut maintenir la sortie sur toutes les étapes concernées.
-5. **GO_Mauto** est une variable globale (à piloter par l'IHM ou à forcer pour tester).
+5. **GO_M_Auto** : seulement dans le GVL (à piloter par l'IHM ou à forcer pour tester). Distributeurs bistables confirmés.
 
 ## Pourquoi E8 = [(E7·C10) + E8] · /E3 · /E9 ? (question du 2026-12-01)
 Règle : une étape est désactivée par **chacune de ses étapes suivantes**. E8 en a deux : E3 (si D10 < D15) et E9 (si D10 = D15).
@@ -125,7 +125,7 @@ Si le prof propose une autre forme, noter ici son équation exacte pour comparer
 - Sortie de E8 (2 transitions **exclusives**) :
   - `D10 < D15` → pas fini → retour à **E3** (la flèche arrive entre la transition D0.2 et l'étape 3 : on refait pression, maintien, relâchement, torsion).
   - `D10 = D15` → fini → **E9** (descente) puis E10 (porte).
-- Exemple avec D15 = 3 : passage 1 → D10=1 (<3, retour E3) ; passage 2 → D10=2 (<3, retour E3) ; passage 3 → D10=3 (=3 → E9).
+- Exemple avec D15 = 5 : passages 1 à 4 → D10 = 1..4 (<5, retour E3) ; passage 5 → D10 = 5 (=5 → E9). Total 15 tours.
 - Piège : si D10 > D15, aucune des deux n'est vraie → blocage en E8. D'où la remise à 0 de D10 en E0 (ou utiliser `>=` au lieu de `=`).
 
 ## Liste des actions/sorties, prête pour l'Excel (2026-12-03)
@@ -138,7 +138,7 @@ Si le prof propose une autre forme, noter ici son équation exacte pour comparer
 | CylRotation | 100.5 | CylRotation = E7 | `CylRotation := E3t07;` |
 | CylPorteOuv (SolB+) | 100.6 | CylPorteOuv = E10 | `CylPorteOuv := E3t10;` |
 | LumErr | 101.1 | SET LumErr = E6 ; RESET LumErr = E1 | `IF E3t06 THEN LumErr := TRUE; END_IF` / `IF E3t01 THEN LumErr := FALSE; END_IF` |
-| T0 (TIM 0 #49) | T0000 | T0 = E4, 0.49 s | `T0(IN := E3t04, PT := T#490MS);` |
-| T1 (TIM 1 #10) | T0001 | T1 = E6, 0.10 s (à confirmer) | `T1(IN := E3t06, PT := T#100MS);` |
+| T0 (TIM 0 #49) | T0000 | T0 = E4, 4.9 s | `T0(IN := E3t04, PT := T#4900MS);` |
+| T1 (TIM 1 #10) | T0001 | T1 = E6, 10 s | `T1(IN := E3t06, PT := T#10S);` |
 | C10 (CNT 10 #24) | C10 | comptage = E7 · D0.1 ; reset = /E7 ; consigne 24 | `C10(CU := E3t07 AND Ph_CompteTour, RESET := NOT E3t07, PV := 24);` |
 | D10 (@++B) | D10 | D10 + 1 sur front montant de E8 ; D10 = 0 en E0 | `rtE8(CLK := E3t08); IF rtE8.Q THEN Cmpt_envel := Cmpt_envel + 1; END_IF` |
