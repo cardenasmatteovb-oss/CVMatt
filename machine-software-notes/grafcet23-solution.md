@@ -127,3 +127,18 @@ Si le prof propose une autre forme, noter ici son équation exacte pour comparer
   - `D10 = D15` → fini → **E9** (descente) puis E10 (porte).
 - Exemple avec D15 = 3 : passage 1 → D10=1 (<3, retour E3) ; passage 2 → D10=2 (<3, retour E3) ; passage 3 → D10=3 (=3 → E9).
 - Piège : si D10 > D15, aucune des deux n'est vraie → blocage en E8. D'où la remise à 0 de D10 en E0 (ou utiliser `>=` au lieu de `=`).
+
+## Liste des actions/sorties, prête pour l'Excel (2026-12-03)
+| Sortie / action | Adresse | Équation (Excel) | Machine Expert (tes noms) |
+|---|---|---|---|
+| CylPorteFerm (SolB−) | 100.7 | CylPorteFerm = E1 | `CylPorteFerm := E3t01;` |
+| CylPrincMonte (SolA−) | 100.2 | CylPrincMonte = E2 + E3 + E4 | `CylPrincMonte := E3t02 OR E3t03 OR E3t04;` |
+| SolPression | 101.4 | SolPression = E3 + E4 | `SolPression := E3t03 OR E3t04;` |
+| CylPrincDesc (SolA+) | 100.3 | CylPrincDesc = E5 + E9 | `CylPrincDesc := E3t05 OR E3t09;` |
+| CylRotation | 100.5 | CylRotation = E7 | `CylRotation := E3t07;` |
+| CylPorteOuv (SolB+) | 100.6 | CylPorteOuv = E10 | `CylPorteOuv := E3t10;` |
+| LumErr | 101.1 | SET LumErr = E6 ; RESET LumErr = E1 | `IF E3t06 THEN LumErr := TRUE; END_IF` / `IF E3t01 THEN LumErr := FALSE; END_IF` |
+| T0 (TIM 0 #49) | T0000 | T0 = E4, 0.49 s | `T0(IN := E3t04, PT := T#490MS);` |
+| T1 (TIM 1 #10) | T0001 | T1 = E6, 0.10 s (à confirmer) | `T1(IN := E3t06, PT := T#100MS);` |
+| C10 (CNT 10 #24) | C10 | comptage = E7 · D0.1 ; reset = /E7 ; consigne 24 | `C10(CU := E3t07 AND Ph_CompteTour, RESET := NOT E3t07, PV := 24);` |
+| D10 (@++B) | D10 | D10 + 1 sur front montant de E8 ; D10 = 0 en E0 | `rtE8(CLK := E3t08); IF rtE8.Q THEN Cmpt_envel := Cmpt_envel + 1; END_IF` |
