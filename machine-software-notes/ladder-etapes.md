@@ -73,7 +73,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
      Et10      RsPorteBasse            Et01
  |---] [---------] [--------+----------]/[-----------( Et00 )---|
                   (I8)      |
- |   PremierCycle                  |
+ |   PremierCycle           |
  |---] [--------------------+
  |                          |
  |   Et00                   |
@@ -106,7 +106,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
      Et02    RsPrincHaut           Et04
  |---] [--------] [--------+-------]/[-----------( Et03 )---|
                 (I2)       |
- |   Et08      D10_Inf_D15     |
+ |   Et08      D10_Inf_D15 |
  |---] [--------] [--------+
  |   Et03                  |
  |---] [-------------------+
@@ -165,7 +165,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et06       T1.Q               Et10
  |---] [--------] [--------+-------]/[-----------( Et09 )---|
- |   Et08       D10_Egal_D15      |
+ |   Et08     D10_Egal_D15 |
  |---] [--------] [--------+
  |   Et09                  |
  |---] [-------------------+
