@@ -39,3 +39,25 @@
 | RS-485 / RS-232 | Serial link types | Serial line 1 & 2, HMI COM1 |
 | IHM / HMI | Operator touch screen | HMISTM6400 |
 | Operator Terminal Expert | Software to make HMI screens | For STM6 |
+
+## Blocs du Grafcet 23 (expliqué le 2026-12-03)
+
+### CTU – compteur qui monte (C10 = CNT 10 #24)
+| Broche | Rôle | Grafcet 23 |
+|---|---|---|
+| CU | +1 à chaque passage de 0 à 1 | Et07 · Ph_CompteTour (I1) : une impulsion par 1/8 de tour, seulement en E7 |
+| PV | valeur à atteindre | 24 (24 × 1/8 = 3 tours) |
+| CV | valeur actuelle | 0 … 24 |
+| Q | vrai quand CV ≥ PV | C10.Q = transition 7 → 8 |
+| RESET | remet CV à 0 | Et07 inversé : remis à 0 dès qu'on sort de E7 (sinon C10.Q déjà vrai au passage suivant) |
+
+### R_TRIG – front montant (rtEt08)
+- CLK = entrée surveillée (Et08) ; Q = vrai pendant **un seul scan** quand CLK passe de 0 à 1.
+- Sert pour `@++B D10` : le @ = une seule fois. Sans R_TRIG, l'ADD ferait +1 à chaque scan (toutes les 10 ms) tant que E8 est active.
+
+### D10_Inf_D15 / D10_Egal_D15 – comparaisons
+- Un contact ne lit qu'un BOOL ; Cmpt_envel et DataMemory15 sont des INT → on compare avec un bloc **LT** (<) et un bloc **EQ** (=), résultat dans une bobine BOOL.
+- D10_Inf_D15 → transition 8 → 3 (dans E3) ; D10_Egal_D15 → transition 8 → 9 (dans E9). Jamais vrais en même temps.
+- Avec D15 = 5 : passages 1 à 4 → D10 = 1…4 → retour E3 ; passage 5 → D10 = 5 → E9 (15 tours).
+
+Résumé : **C10** compte les 1/8 de tour dans un passage (0 → 24), **D10** compte les passages (0 → 5), **R_TRIG** fait +1 une seule fois par passage, **LT/EQ** décident : refaire ou finir.
