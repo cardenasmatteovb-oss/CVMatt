@@ -18,7 +18,7 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | TIM 1 #10 (étape 6) | Action A2 – T1 |
 | CNT 10 #24 sur D0.1 (étape 7) | Action A3 – C10 |
 | @++B D10 (étape 8) | Action A4 – R_TRIG + ADD |
-| = D10 D15 / < D10 D15 | Réseau 0 – LT / EQ |
+| = D10 D15 / < D10 D15 | Réseaux 0a (LT) / 0b (EQ) |
 | Remise à 0 de D10 (nouveau cycle) | Action A5 – MOVE |
 | 100.2, 100.3, 100.5, 100.6, 100.7, 101.4 | Sorties S1 … S6 |
 | SET 101.1 (E6) / RSET 101.1 (E1) | Sortie S7 – LumErr |
@@ -41,29 +41,39 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | 10 → 0 | D0.9 | RsPorteBasse | E0 |
 
 ## Ordre des réseaux dans P_GrPrinc
-1. Réseau 0 (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Réseau Fs
+1. Réseaux 0a/0b (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Réseau Fs
 
 VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; D10_Inf_D15, D10_Egal_D15 : BOOL ; Fs : BOOL (first scan, méthode du prof).
 GVL : GO_M_Auto : BOOL ; Cmpt_envel : INT ; DataMemory15 : INT := 5.
 
-## Réseau 0 – Comparaisons D10 / D15 (avant les étapes)
-Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les étapes.
+## Réseau 0a / 0b – Comparaisons D10 / D15 (avant les étapes)
+Un contact ne lit qu'un BOOL ; Cmpt_envel et DataMemory15 sont des nombres → on les compare avec un **bloc**, comme le prof dans « Ajout de Transition » (blocs LE / GT / LT posés dans le réseau). Pas de broche EN.
 À ajouter au VAR : `D10_Inf_D15 : BOOL;` (D10 < D15 : il reste des passages) et `D10_Egal_D15 : BOOL;` (D10 = D15 : fini)
 
+**0a**
 ```
-        +--------------+
-        |      LT      |                                   D10_Inf_D15
- |------| EN           |-----------------------------------( )-----|
- |      | Cmpt_envel   |   (Cmpt_envel < DataMemory15)
- |      | DataMemory15 |
-        +--------------+
-        +--------------+
-        |      EQ      |                                   D10_Egal_D15
- |------| EN           |-----------------------------------( )-----|
- |      | Cmpt_envel   |   (Cmpt_envel = DataMemory15)
- |      | DataMemory15 |
-        +--------------+
+              +-------------+
+              |     LT      |                     D10_Inf_D15
+ |            |             |---------------------(  )-----|
+ Cmpt_envel --|IN1          |
+DataMemory15 -|IN2          |
+              +-------------+
 ```
+**0b** (copie de 0a : LT → EQ, et la bobine)
+```
+              +-------------+
+              |     EQ      |                     D10_Egal_D15
+ |            |             |---------------------(  )-----|
+ Cmpt_envel --|IN1          |
+DataMemory15 -|IN2          |
+              +-------------+
+```
+Dans Machine Expert :
+1. **Ctrl+T** (nouveau réseau)
+2. Clic droit sur le réseau → **Insérer un bloc** (ou glisser depuis la Boîte à outils) → taper `LT` → OK
+3. `???` du haut → `Cmpt_envel` ; `???` du bas → `DataMemory15`
+4. À droite du bloc : **Ctrl+A** (bobine) → `D10_Inf_D15` → déclarer en BOOL
+5. Ctrl+C / Ctrl+V du réseau → changer `LT` en `EQ` et la bobine en `D10_Egal_D15`
 
 ## E0 – Attente
 **Fs** = le « 1erCycle » de l'équation, **méthode du prof** (PDF « Séquence LADDER »). `Fs : BOOL;` vaut FALSE à la mise en marche → le contact **NF** `/Fs` laisse passer → E0 s'allume. Le réseau « Fs » (à la fin) fait `Et00 → (S) Fs` : dès que E0 est active, Fs passe à TRUE pour toujours et ne réactive plus jamais E0 tout seul.
