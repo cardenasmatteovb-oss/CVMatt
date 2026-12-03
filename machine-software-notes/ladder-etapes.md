@@ -1,8 +1,10 @@
 # Grafcet 23 – Ladder complet de P_GrPrinc (Machine Expert)
 
+Entre parenthèses sous un contact : le canal du banc (I0…I10), voir grafcet23-solution.md › I/O Mapping.
+
 Légende : `] [` = contact NO, `]/[` = contact NF, `( X )` = bobine, `(S)` / `(R)` = bobine Set / Reset.
 Forme de chaque étape : **[ (étape d'avant · transition) OU auto-maintien ] → NF étape(s) suivante(s) → bobine**.
-Les transitions sont **dans** les réseaux d'étapes (contacts d'entrées, `T0.Q`, `T1.Q`, `C10.Q`, `bBoucle`, `bFini`).
+Les transitions sont **dans** les réseaux d'étapes (contacts d'entrées, `T0.Q`, `T1.Q`, `C10.Q`, `D10_Inf_D15`, `D10_Egal_D15`).
 
 Valeurs décidées (2026-12-03) : T0 = 4.9 s, T1 = 10 s, D15 = 5 passages (5 × 3 tours = 15 tours),
 C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bistables, GO_M_Auto dans le GVL.
@@ -20,7 +22,7 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | Remise à 0 de D10 (nouveau cycle) | Action A5 – MOVE |
 | 100.2, 100.3, 100.5, 100.6, 100.7, 101.4 | Sorties S1 … S6 |
 | SET 101.1 (E6) / RSET 101.1 (E1) | Sortie S7 – LumErr |
-| Démarrage | `bInit` dans E0 + réseau final |
+| Démarrage | `PremierCycle` dans E0 + réseau final |
 
 | Transition | Condition | Contacts | Dans le réseau |
 |---|---|---|---|
@@ -33,30 +35,30 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | 5 → 7 | D0.7·D0.4 | CaptDef, Press0 | E7 |
 | 6 → 9 | T1 | T1.Q | E9 |
 | 7 → 8 | C10 | C10.Q | E8 |
-| 8 → 3 | D10 < D15 | bBoucle | E3 |
-| 8 → 9 | D10 = D15 | bFini | E9 |
+| 8 → 3 | D10 < D15 | D10_Inf_D15 | E3 |
+| 8 → 9 | D10 = D15 | D10_Egal_D15 | E9 |
 | 9 → 10 | D0.3 | RsPrincBas | E10 |
 | 10 → 0 | D0.9 | RsPorteBasse | E0 |
 
 ## Ordre des réseaux dans P_GrPrinc
 1. Réseau 0 (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Fin du 1er cycle
 
-VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; bBoucle, bFini : BOOL ; bInit : BOOL := TRUE.
+VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; D10_Inf_D15, D10_Egal_D15 : BOOL ; PremierCycle : BOOL := TRUE.
 GVL : GO_M_Auto : BOOL ; Cmpt_envel : INT ; DataMemory15 : INT := 5.
 
 ## Réseau 0 – Comparaisons D10 / D15 (avant les étapes)
 Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les étapes.
-À ajouter au VAR : `bBoucle : BOOL;` et `bFini : BOOL;`
+À ajouter au VAR : `D10_Inf_D15 : BOOL;` (D10 < D15 : il reste des passages) et `D10_Egal_D15 : BOOL;` (D10 = D15 : fini)
 
 ```
         +--------------+
-        |      LT      |                                   bBoucle
+        |      LT      |                                   D10_Inf_D15
  |------| EN           |-----------------------------------( )-----|
  |      | Cmpt_envel   |   (Cmpt_envel < DataMemory15)
  |      | DataMemory15 |
         +--------------+
         +--------------+
-        |      EQ      |                                   bFini
+        |      EQ      |                                   D10_Egal_D15
  |------| EN           |-----------------------------------( )-----|
  |      | Cmpt_envel   |   (Cmpt_envel = DataMemory15)
  |      | DataMemory15 |
@@ -64,12 +66,14 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
 
 ## E0 – Attente
+**PremierCycle** = le « 1erCycle » de l'équation. Variable `BOOL := TRUE` : vraie seulement au tout 1er scan après la mise en marche, pour allumer E0 (sinon aucune étape n'est active et rien ne démarre). Le dernier réseau la remet à FALSE pour toujours.
+
 `E0 = [(E10·D0.9) + 1erCycle + E0] · /E1`
 ```
      Et10      RsPorteBasse            Et01
  |---] [---------] [--------+----------]/[-----------( Et00 )---|
- |                          |
- |   bInit                  |
+                  (I8)      |
+ |   PremierCycle                  |
  |---] [--------------------+
  |                          |
  |   Et00                   |
@@ -81,7 +85,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et00   BoutonMain1 BoutonMain2 GO_M_Auto Ph_PresPiece      Et02
  |---] [------] [---------] [---------] [--------] [-----+------]/[------( Et01 )---|
- |                                                       |
+              (I9)        (I10)     (GVL)      (I0)      |
  |   Et01                                                |
  |---] [-------------------------------------------------+
 ```
@@ -91,6 +95,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et01    RsPorteHaute          Et03
  |---] [--------] [--------+-------]/[-----------( Et02 )---|
+                (I7)       |
  |   Et02                  |
  |---] [-------------------+
 ```
@@ -100,7 +105,8 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et02    RsPrincHaut           Et04
  |---] [--------] [--------+-------]/[-----------( Et03 )---|
- |   Et08      bBoucle     |
+                (I2)       |
+ |   Et08      D10_Inf_D15     |
  |---] [--------] [--------+
  |   Et03                  |
  |---] [-------------------+
@@ -111,6 +117,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et03      PresAtt             Et05
  |---] [--------] [--------+-------]/[-----------( Et04 )---|
+                (I5)       |
  |   Et04                  |
  |---] [-------------------+
 ```
@@ -129,6 +136,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et05     CaptDef    Press0            Et09
  |---] [-------]/[--------] [-----+--------]/[-------( Et06 )---|
+               (I6)       (I4)    |
  |   Et06                         |
  |---] [--------------------------+
 ```
@@ -138,6 +146,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et05     CaptDef    Press0            Et08
  |---] [-------] [--------] [-----+--------]/[-------( Et07 )---|
+               (I6)       (I4)    |
  |   Et07                         |
  |---] [--------------------------+
 ```
@@ -156,7 +165,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et06       T1.Q               Et10
  |---] [--------] [--------+-------]/[-----------( Et09 )---|
- |   Et08       bFini      |
+ |   Et08       D10_Egal_D15      |
  |---] [--------] [--------+
  |   Et09                  |
  |---] [-------------------+
@@ -167,6 +176,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
      Et09     RsPrincBas           Et00
  |---] [--------] [--------+-------]/[-----------( Et10 )---|
+                (I3)       |
  |   Et10                  |
  |---] [-------------------+
 ```
@@ -201,7 +211,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
                            +---------+
      Et07   Ph_CompteTour  |   CTU   |
  |---] [-------] [---------|CU      Q|---      (C10.Q → transition 7 → 8, réseau E8)
-                    Et07 --o RESET   |         (o = entrée inversée : reset quand Et07 = 0)
+             (I1)   Et07 --o RESET   |         (o = entrée inversée : reset quand Et07 = 0)
                       24 --|PV     CV|---      (CV = 0…24 : huitièmes de tour faits)
                            +---------+
 ```
@@ -229,7 +239,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 
 ## Sorties (OU des étapes, chaque sortie écrite une seule fois)
 
-### S1 – CylPrincMonte (100.2, SolA−) = E2 + E3 + E4
+### S1 – CylPrincMonte (Q0 %QX4.0, 100.2, SolA−) = E2 + E3 + E4
 ```
      Et02                                   CylPrincMonte
  |---] [---+--------------------------------( )------|
@@ -238,36 +248,36 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
      Et04  |
  |---] [---+
 ```
-### S2 – CylPrincDesc (100.3, SolA+) = E5 + E9
+### S2 – CylPrincDesc (Q1 %QX4.1, 100.3, SolA+) = E5 + E9
 ```
      Et05                                   CylPrincDesc
  |---] [---+--------------------------------( )------|
      Et09  |
  |---] [---+
 ```
-### S3 – CylRotation (100.5) = E7
+### S3 – CylRotation (Q2 %QX4.2, 100.5) = E7
 ```
      Et07                                   CylRotation
  |---] [------------------------------------( )------|
 ```
-### S4 – CylPorteOuv (100.6, SolB+) = E10
+### S4 – CylPorteOuv (Q3 %QX4.3, 100.6, SolB+) = E10
 ```
      Et10                                   CylPorteOuv
  |---] [------------------------------------( )------|
 ```
-### S5 – CylPorteFerm (100.7, SolB−) = E1
+### S5 – CylPorteFerm (Q4 %QX4.4, 100.7, SolB−) = E1
 ```
      Et01                                   CylPorteFerm
  |---] [------------------------------------( )------|
 ```
-### S6 – SolPression (101.4) = E3 + E4
+### S6 – SolPression (Q6 %QX4.6, 101.4) = E3 + E4
 ```
      Et03                                   SolPression
  |---] [---+--------------------------------( )------|
      Et04  |
  |---] [---+
 ```
-### S7 – LumErr (101.1) : SET en E6, RSET en E1
+### S7 – LumErr (Q5 %QX4.5, 101.1) : SET en E6, RSET en E1
 ```
      Et06                                   LumErr
  |---] [------------------------------------(S)------|
@@ -277,6 +287,6 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 
 ## Fin du 1er cycle (dernier réseau)
 ```
-     bInit                                  bInit
+     PremierCycle                                  PremierCycle
  |---] [------------------------------------(R)------|
 ```

@@ -29,7 +29,7 @@ VAR
     C10    : CTU;            // CNT 10 #24 : 24 x 1/8 de tour = 3 tours (remis à 0 à chaque passage)
     rtEt08 : R_TRIG;         // @ : front montant de l'étape 8 (pour ++B D10)
 
-    bInit  : BOOL := TRUE;   // VRAI seulement au premier cycle (active l'étape 0)
+    PremierCycle  : BOOL := TRUE;   // VRAI seulement au premier cycle (active l'étape 0)
 END_VAR
 
 (* ---------- 1) RÉCEPTIVITÉS (calculées AVANT de changer les étapes) ---------- *)
@@ -48,7 +48,7 @@ T9_10 := Et09 AND RsPrincBas;                            // D0.3
 T10_0 := Et10 AND RsPorteBasse;                          // D0.9
 
 (* ---------- 2) ÉTAPES : Eₙ = [Activation + Eₙ] · /Désactivation ---------- *)
-Et00 := (bInit OR T10_0 OR Et00) AND NOT T0_1;
+Et00 := (PremierCycle OR T10_0 OR Et00) AND NOT T0_1;
 Et01 := (T0_1  OR Et01) AND NOT T1_2;
 Et02 := (T1_2  OR Et02) AND NOT T2_3;
 Et03 := (T2_3  OR T8_3 OR Et03) AND NOT T3_4;            // 2 activations (boucle depuis E8)
@@ -91,4 +91,4 @@ IF Et00 THEN
 END_IF
 
 (* ---------- 4) FIN DU PREMIER CYCLE ---------- *)
-bInit := FALSE;
+PremierCycle := FALSE;
