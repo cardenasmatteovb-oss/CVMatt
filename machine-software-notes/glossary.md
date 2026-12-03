@@ -61,3 +61,13 @@
 - Avec D15 = 5 : passages 1 à 4 → D10 = 1…4 → retour E3 ; passage 5 → D10 = 5 → E9 (15 tours).
 
 Résumé : **C10** compte les 1/8 de tour dans un passage (0 → 24), **D10** compte les passages (0 → 5), **R_TRIG** fait +1 une seule fois par passage, **LT/EQ** décident : refaire ou finir.
+
+### Bobines Set / Reset (LumErr = SET 101.1 en E6, RSET 101.1 en E1)
+| Symbole | Nom | Effet |
+|---|---|---|
+| `( )` | normale | à 1 **tant que** le contact est fermé |
+| `(S)` | Set | met à 1 et **reste à 1** après (jusqu'à un Reset) |
+| `(R)` | Reset | met à 0 et reste à 0 |
+- Réseau : `Et06 → (S) LumErr` et `Et01 → (R) LumErr`. La lumière reste allumée en E9, E10, E0 et s'éteint au nouveau cycle (E1).
+- Insertion : bobine (Ctrl+A), puis Ctrl+M (normale → Set → Reset), ou clic droit > Set/Reset.
+- Seule sortie écrite 2 fois, et c'est permis : S et R ne sont jamais actifs en même temps.
