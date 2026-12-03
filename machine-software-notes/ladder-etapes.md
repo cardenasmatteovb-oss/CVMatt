@@ -22,7 +22,7 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | Remise à 0 de D10 (nouveau cycle) | Action A5 – MOVE |
 | 100.2, 100.3, 100.5, 100.6, 100.7, 101.4 | Sorties S1 … S6 |
 | SET 101.1 (E6) / RSET 101.1 (E1) | Sortie S7 – LumErr |
-| Démarrage | `PremierCycle` dans E0 + réseau final |
+| Démarrage (méthode du prof) | contact NF `Fs` dans E0 + réseau `Et00 → (S) Fs` |
 
 | Transition | Condition | Contacts | Dans le réseau |
 |---|---|---|---|
@@ -41,9 +41,9 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | 10 → 0 | D0.9 | RsPorteBasse | E0 |
 
 ## Ordre des réseaux dans P_GrPrinc
-1. Réseau 0 (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Fin du 1er cycle
+1. Réseau 0 (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Réseau Fs
 
-VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; D10_Inf_D15, D10_Egal_D15 : BOOL ; PremierCycle : BOOL := TRUE.
+VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; D10_Inf_D15, D10_Egal_D15 : BOOL ; Fs : BOOL (first scan, méthode du prof).
 GVL : GO_M_Auto : BOOL ; Cmpt_envel : INT ; DataMemory15 : INT := 5.
 
 ## Réseau 0 – Comparaisons D10 / D15 (avant les étapes)
@@ -66,15 +66,15 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ```
 
 ## E0 – Attente
-**PremierCycle** = le « 1erCycle » de l'équation. Variable `BOOL := TRUE` : vraie seulement au tout 1er scan après la mise en marche, pour allumer E0 (sinon aucune étape n'est active et rien ne démarre). Le dernier réseau la remet à FALSE pour toujours.
+**Fs** = le « 1erCycle » de l'équation, **méthode du prof** (PDF « Séquence LADDER »). `Fs : BOOL;` vaut FALSE à la mise en marche → le contact **NF** `/Fs` laisse passer → E0 s'allume. Le réseau « Fs » (à la fin) fait `Et00 → (S) Fs` : dès que E0 est active, Fs passe à TRUE pour toujours et ne réactive plus jamais E0 tout seul.
 
 `E0 = [(E10·D0.9) + 1erCycle + E0] · /E1`
 ```
      Et10      RsPorteBasse            Et01
  |---] [---------] [--------+----------]/[-----------( Et00 )---|
                   (I8)      |
- |   PremierCycle           |
- |---] [--------------------+
+ |   Fs                     |
+ |---]/[--------------------+
  |                          |
  |   Et00                   |
  |---] [--------------------+
@@ -285,8 +285,8 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
  |---] [------------------------------------(R)------|
 ```
 
-## Fin du 1er cycle (dernier réseau)
+## Réseau Fs – fin du démarrage (méthode du prof, après les étapes)
 ```
-     PremierCycle                                  PremierCycle
- |---] [------------------------------------(R)------|
+     Et00                                   Fs
+ |---] [------------------------------------(S)------|
 ```

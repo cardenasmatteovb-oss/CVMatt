@@ -39,3 +39,19 @@ Un réseau par sortie, dans un POU de sorties séparé. Chaque sortie = **OU de 
 - `qGP_...` = **demande** de sortie calculée dans le grafcet principal (le grafcet ne pilote pas la sortie physique directement).
 - En Init : condition d'initialisation. En Manuel : bouton de test.
 - Lumière : en Init elle clignote (bloc **BLINK**, T#2S / T#3S), en Auto elle suit une étape, en Manuel un bouton.
+
+## 4. PDF « Séquence LADDER » (Exercice 5) – sa façon de faire les étapes
+- Réseau d'étape : contacts d'activation **en série** (Et5 · B_Reset), auto-maintien **en parallèle autour** (Et0), puis **NF de l'étape suivante en série** (/Et1), bobine Et0.
+- Méthode de travail : faire 1 réseau, **copier-coller** (clic sur la partie rose, Ctrl+C / Ctrl+V), puis changer les noms (Entrée sur la variable).
+- Raccourcis du PDF : **Ctrl+T** = insérer un réseau, **Ctrl+K** = contact, **Ctrl+N** = inverser le contact. Taper un nom inconnu ouvre « Déclarer une variable » (VAR, BOOL, commentaire).
+- **Premier cycle = `Fs`** : réseau `Et0 → (S) Fs` à la suite des étapes, et branche **NF `/Fs`** dans le réseau de l'étape 0. (Alternative montrée : `xFirstCycle : BOOL := TRUE;` + IF … xFirstCycle := FALSE.)
+- Actions : un réseau par sortie, `Et1 → ( q_LumBlanche )` (préfixe **q_**).
+- I/O Mapping : mot d'entrées nommé **D000** (Module_1, canaux I0… = %IX4.0…), mot de sorties **D100** (Module_2, Q0… = %QX4.0…), canaux à la suite.
+
+## 5. PDF « Ajout de Transition » – comparaisons en ladder
+- Dans une transition en échelon, il met des **blocs de comparaison** (LE, GT, LT) et des blocs AND / XOR directement dans le réseau.
+- Il préfère l'échelon au texte : en ligne, on voit quel contact laisse passer le signal.
+
+## 6. PDF « Timer Bibliothèque » / « Bibliothèque de fonction »
+- Bibliothèque Standard : RS / SR (bistables), CTD / **CTU** / CTUD (compteurs), TOF / **TON** / TP (timers), F_TRIG / **R_TRIG** (fronts), RTC.
+- TON : IN (front montant démarre, retombée remet à 0), PT (TIME), Q, ET.

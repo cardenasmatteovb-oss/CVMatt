@@ -5,7 +5,7 @@
 
 | Raccourci | Action |
 |---|---|
-| **Ctrl+I** | Nouveau réseau |
+| **Ctrl+T** | Insérer un réseau en dessous (confirmé par le PDF du prof) |
 | **Ctrl+K** | Contact (NO) |
 | **Ctrl+R** | Contact **en parallèle** (sous la sélection) |
 | **Ctrl+A** | Bobine |
@@ -21,7 +21,7 @@
 | **Ctrl+F7 / F7 / Alt+F7** | Écrire valeurs / forcer / annuler le forçage |
 
 ### Réseau d'étape en 30 s : `E3 = [(E2·T) + E3]·/E4`
-1. **Ctrl+I** → nouveau réseau
+1. **Ctrl+T** → nouveau réseau
 2. **Ctrl+K** → tape `E3t02` → Entrée
 3. **Ctrl+K** → tape la transition → Entrée
 4. Shift+clic sur les 2 contacts → **Ctrl+R** → tape `E3t03` (auto-maintien en parallèle autour des 2)
