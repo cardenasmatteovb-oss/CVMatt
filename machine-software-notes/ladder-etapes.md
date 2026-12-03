@@ -25,7 +25,7 @@ C10 remis à 0 à chaque passage, Cmpt_envel remis à 0 en E0, distributeurs bis
 | Transition | Condition | Contacts | Dans le réseau |
 |---|---|---|---|
 | 0 → 1 | D0.A·D0.B·24.01·D0.0 | BoutonMain1, BoutonMain2, GO_M_Auto, Ph_PresPiece | E1 |
-| 1 → 2 | D0.8 | RsPortehaute | E2 |
+| 1 → 2 | D0.8 | RsPorteHaute | E2 |
 | 2 → 3 | D0.2 | RsPrincHaut | E3 |
 | 3 → 4 | D0.6 | PresAtt | E4 |
 | 4 → 5 | T0 | T0.Q | E5 |
@@ -89,7 +89,7 @@ Le ladder n'a pas de « contact de comparaison » : on calcule 2 BOOL avant les 
 ## E2 – Monter le cylindre principal
 `E2 = [(E1·D0.8) + E2] · /E3`
 ```
-     Et01    RsPortehaute          Et03
+     Et01    RsPorteHaute          Et03
  |---] [--------] [--------+-------]/[-----------( Et02 )---|
  |   Et02                  |
  |---] [-------------------+

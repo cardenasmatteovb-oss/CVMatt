@@ -34,7 +34,7 @@ END_VAR
 
 (* ---------- 1) RÉCEPTIVITÉS (calculées AVANT de changer les étapes) ---------- *)
 T0_1  := Et00 AND BoutonMain1 AND BoutonMain2 AND GO_M_Auto AND Ph_PresPiece; // D0.A*D0.B*24.01*D0.0
-T1_2  := Et01 AND RsPortehaute;                          // D0.8
+T1_2  := Et01 AND RsPorteHaute;                          // D0.8
 T2_3  := Et02 AND RsPrincHaut;                           // D0.2
 T3_4  := Et03 AND PresAtt;                               // D0.6
 T4_5  := Et04 AND T0.Q;                                  // T0

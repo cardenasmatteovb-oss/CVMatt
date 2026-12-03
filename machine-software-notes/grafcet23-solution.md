@@ -65,27 +65,30 @@ Fichiers : [`code/GVL.st`](code/GVL.st) et [`code/P_GrPrinc.st`](code/P_GrPrinc.
 5. **Configuration de tâche > MAST** → Ajouter un appel → `P_GrPrinc`.
 6. Compiler (F11), tester en simulation, puis transférer sur l'automate.
 
-### I/O Mapping (adresses du tableau du prof, peuvent différer selon ton groupe)
-| Variable | LS (AS) | Machine Expert |
-|---|---|---|
-| Ph_PresPiece | D000.0 | %IX4.0 |
-| Ph_CompteTour | D000.1 | %IX4.1 |
-| RsPrincHaut | D000.2 | %IX4.2 |
-| RsPrincBas | D000.3 | %IX4.3 |
-| Press0 | D000.4 | %IX4.4 |
-| PresAtt | D000.6 | %IX4.6 |
-| CaptDef | D000.7 | %IX4.7 |
-| RsPortehaute | D000.8 | %IX5.0 |
-| RsPorteBasse | D000.9 | %IX5.1 |
-| BoutonMain1 | D000.A | %IX5.2 |
-| BoutonMain2 | D000.B | %IX5.3 |
-| CylPrincMonte | D100.2 | %QX4.2 |
-| CylPrincDesc | D100.3 | %QX4.3 |
-| CylRotation | D100.5 | %QX4.4 |
-| CylPorteOuv | D100.6 | %QX4.5 |
-| CylPorteFerm | D100.7 | %QX4.6 |
-| LumErr | D101.1 | %QX5.1 |
-| SolPression | D101.4 | %QX5.4 |
+### I/O Mapping (câblage réel du banc, à la suite – confirmé 2026-12-03)
+Dans Machine Expert on nomme le **canal** (colonne Variable de Module_1 / Module_2) ; l'adresse suit toute seule.
+| Variable | Grafcet | Canal | Adresse ME |
+|---|---|---|---|
+| Ph_PresPiece | D0.0 | I0 | %IX4.0 |
+| Ph_CompteTour | D0.1 | I1 | %IX4.1 |
+| RsPrincHaut | D0.2 | I2 | %IX4.2 |
+| RsPrincBas | D0.3 | I3 | %IX4.3 |
+| Press0 | D0.4 | I4 | %IX4.4 |
+| PresAtt | D0.6 | I5 | %IX4.5 |
+| CaptDef | D0.7 | I6 | %IX4.6 |
+| RsPorteHaute | D0.8 | I7 | %IX4.7 |
+| RsPorteBasse | D0.9 | I8 | %IX5.0 |
+| BoutonMain1 | D0.A | I9 | %IX5.1 |
+| BoutonMain2 | D0.B | I10 | %IX5.2 |
+| CylPrincMonte (SolA−) | 100.2 | Q0 | %QX4.0 |
+| CylPrincDesc (SolA+) | 100.3 | Q1 | %QX4.1 |
+| CylRotation | 100.5 | Q2 | %QX4.2 |
+| CylPorteOuv (SolB+) | 100.6 | Q3 | %QX4.3 |
+| CylPorteFerm (SolB−) | 100.7 | Q4 | %QX4.4 |
+| LumErr | 101.1 | Q5 | %QX4.5 |
+| SolPression | 101.4 | Q6 | %QX4.6 |
+
+Variables internes (pas des I/O) : GO_M_Auto (D024.01, GVL), C10, Cmpt_envel (D10/M10), DataMemory15 (D15/M15), T0, T1.
 
 ### Si le prof exige du LADDER (comme ses captures)
 Même logique, un réseau par ligne de code. Exemple étape 3 (2 activations) :

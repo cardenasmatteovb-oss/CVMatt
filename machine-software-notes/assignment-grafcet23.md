@@ -32,7 +32,7 @@
 ## Things to watch
 - Excel generator column P starts at **Et01** → add **Et00** yourself.
 - 100.2 = CylPrincMonte = **SolA−** (not A+). 100.3 = CylPrincDesc = SolA+.
-- Address map from the Excel: D000.0→%IX4.0 … D000.7→%IX4.7, D000.8→%IX5.0 … D000.B→%IX5.3; D100.x→%QX4.x, D101.x→%QX5.x
+- I/O : le banc est câblé **à la suite** (I0…I10, Q0…Q6), pas selon D000.x → canal x. Table : grafcet23-solution.md › I/O Mapping.
 
 ## Signal table (from the PDF)
 | Symbol | Addr | Meaning |
