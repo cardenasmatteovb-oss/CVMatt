@@ -55,3 +55,12 @@ Un réseau par sortie, dans un POU de sorties séparé. Chaque sortie = **OU de 
 ## 6. PDF « Timer Bibliothèque » / « Bibliothèque de fonction »
 - Bibliothèque Standard : RS / SR (bistables), CTD / **CTU** / CTUD (compteurs), TOF / **TON** / TP (timers), F_TRIG / **R_TRIG** (fronts), RTC.
 - TON : IN (front montant démarre, retombée remet à 0), PT (TIME), Q, ET.
+
+## 7. Projet « Exercice_Compteur » du prof (export XML lu le 2026-12-07)
+POUs : ST_Compteur, LD_Compteur, LD_Timer, CFC_ComteurTimer ; MAST 20 ms.
+- **CTU en ladder** : `Bouton` (contact) → CU, `b_Reset` (contact séparé, depuis le rail) → RESET, constante/variable → PV ; Q → bobine optionnelle (FinCompteLD) ; CV souvent non branché (ou copié dans ValeurActuel).
+- Aussi montrés : **CTD** (CD, LOAD, PV), **CTUD** (CU, CD, RESET, LOAD, PV → QU, QD, CV).
+- **Compteur avec ADD** : contact **front montant (P)** `Bouton` → EN du bloc ADD, entrées 1 et ComptPiece, sortie → ComptPiece. Pas de R_TRIG en ladder.
+- **Comparaisons en ladder** : contact **TRUE** → EQ / GT / GE (entrées : ComptPiece1, 100 ou MaxComt) → bobine (FinCompteurAdd…).
+- **En ST** : `rtrigBouton(CLK := bBouton); IF rtrigBouton.Q THEN nCompteur := nCompteur + 1; END_IF` et `Fin_nCompte1 := nCompteur = 100;`.
+- **TON en ladder** (LD_Timer) : contact → IN, `T#1.4S` ou variable `Delai` → PT, Q → bobine optionnelle (T1Terminer). TOF montré aussi.

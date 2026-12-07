@@ -30,7 +30,6 @@ VAR
     T0     : TON;    // TIM 0 #49 : 4.9 s haute pression (étape 4)
     T1     : TON;    // TIM 1 #10 : 10 s lumière d'erreur (étape 6)
     C10    : CTU;    // CNT 10 #24 : 24 x 1/8 de tour = 3 tours (étape 7)
-    rtEt08 : R_TRIG; // Front montant de Et08 : D10 + 1 une seule fois
 
     // ---- Comparaisons (réseaux 0a / 0b) ----
     D10_Inf_D15  : BOOL; // Cmpt_envel < DataMemory15 : il reste des passages (→ E3)
@@ -57,7 +56,7 @@ Les entrées/sorties ne vont pas dans le VAR : elles se nomment dans I/O Mapping
 | TIM 0 #49 (étape 4) | Action A1 – T0 |
 | TIM 1 #10 (étape 6) | Action A2 – T1 |
 | CNT 10 #24 sur D0.1 (étape 7) | Action A3 – C10 |
-| @++B D10 (étape 8) | Action A4 – R_TRIG + ADD |
+| @++B D10 (étape 8) | Action A4 – contact P + ADD |
 | = D10 D15 / < D10 D15 | Réseaux 0a (LT) / 0b (EQ) |
 | Remise à 0 de D10 (nouveau cycle) | Action A5 – MOVE |
 | 100.2, 100.3, 100.5, 100.6, 100.7, 101.4 | Sorties S1 … S6 |
@@ -83,36 +82,36 @@ Les entrées/sorties ne vont pas dans le VAR : elles se nomment dans I/O Mapping
 ## Ordre des réseaux dans P_GrPrinc
 1. Réseaux 0a/0b (comparaisons) → 2. Étapes E0…E10 → 3. Actions A1…A5 → 4. Sorties S1…S7 → 5. Réseau Fs
 
-VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; rtEt08 : R_TRIG ; D10_Inf_D15, D10_Egal_D15 : BOOL ; Fs : BOOL (first scan, méthode du prof).
+VAR de P_GrPrinc : Et00…Et10 : BOOL ; T0, T1 : TON ; C10 : CTU ; D10_Inf_D15, D10_Egal_D15 : BOOL ; Fs : BOOL (first scan, méthode du prof).
 GVL : GO_M_Auto : BOOL ; Cmpt_envel : INT ; DataMemory15 : INT := 5.
 
-## Réseau 0a / 0b – Comparaisons D10 / D15 (avant les étapes)
-Un contact ne lit qu'un BOOL ; Cmpt_envel et DataMemory15 sont des nombres → on les compare avec un **bloc**, comme le prof dans « Ajout de Transition » (blocs LE / GT / LT posés dans le réseau). Pas de broche EN.
-À ajouter au VAR : `D10_Inf_D15 : BOOL;` (D10 < D15 : il reste des passages) et `D10_Egal_D15 : BOOL;` (D10 = D15 : fini)
+## Réseau 0a / 0b – Comparaisons D10 / D15 (avant les étapes) – façon du prof
+Copié de son projet « Exercice_Compteur » (POU LD_Compteur) : un contact **TRUE** alimente le bloc de comparaison, les 2 nombres entrent à gauche, la sortie va dans une bobine.
+À ajouter au VAR : `D10_Inf_D15 : BOOL;` (il reste des passages) et `D10_Egal_D15 : BOOL;` (fini)
 
 **0a**
 ```
-              +-------------+
-              |     LT      |                     D10_Inf_D15
- |            |             |---------------------(  )-----|
- Cmpt_envel --|IN1          |
-DataMemory15 -|IN2          |
-              +-------------+
+                     +-------------+
+     TRUE            |     LT      |
+ |---] [-------------|             |-------------( D10_Inf_D15 )---|
+        Cmpt_envel --|             |
+      DataMemory15 --|             |
+                     +-------------+
 ```
 **0b** (copie de 0a : LT → EQ, et la bobine)
 ```
-              +-------------+
-              |     EQ      |                     D10_Egal_D15
- |            |             |---------------------(  )-----|
- Cmpt_envel --|IN1          |
-DataMemory15 -|IN2          |
-              +-------------+
+                     +-------------+
+     TRUE            |     EQ      |
+ |---] [-------------|             |-------------( D10_Egal_D15 )--|
+        Cmpt_envel --|             |
+      DataMemory15 --|             |
+                     +-------------+
 ```
 Dans Machine Expert :
-1. **Ctrl+T** (nouveau réseau)
-2. Clic droit sur le réseau → **Insérer un bloc** (ou glisser depuis la Boîte à outils) → taper `LT` → OK
-3. `???` du haut → `Cmpt_envel` ; `???` du bas → `DataMemory15`
-4. À droite du bloc : **Ctrl+A** (bobine) → `D10_Inf_D15` → déclarer en BOOL
+1. **Ctrl+T** (nouveau réseau) → **Ctrl+K** → taper `TRUE` (contact toujours fermé)
+2. Clic droit à droite du contact → **Insérer un bloc** (ou Boîte à outils) → taper `LT` → OK : le contact se branche sur la 1re broche du bloc
+3. Les 2 `???` à gauche → `Cmpt_envel` (haut) et `DataMemory15` (bas)
+4. Sélectionner la sortie du bloc → **Ctrl+A** (bobine) → `D10_Inf_D15` → BOOL
 5. Ctrl+C / Ctrl+V du réseau → changer `LT` en `EQ` et la bobine en `D10_Egal_D15`
 
 ## E0 – Attente
@@ -255,28 +254,34 @@ Dans Machine Expert :
                  +---------+
 ```
 
-### A3 – C10 : 24 × 1/8 de tour = 3 tours (CNT 10 #24, entrée D0.1)
+### A3 – C10 : 24 × 1/8 de tour = 3 tours (CNT 10 #24, entrée D0.1) – façon du prof
+Comme son « CompteurLD » : CU et RESET reçoivent chacun **leur propre contact** venant du rail.
 ```
                                 C10
                            +---------+
      Et07   Ph_CompteTour  |   CTU   |
  |---] [-------] [---------|CU      Q|---      (C10.Q → transition 7 → 8, réseau E8)
-             (I1)   Et07 --o RESET   |         (o = entrée inversée : reset quand Et07 = 0)
-                      24 --|PV     CV|---      (CV = 0…24 : huitièmes de tour faits)
+             (I1)          |         |
+     Et07                  |         |
+ |---]/[-------------------|RESET  CV|---      (CV : rien à brancher, c'est une sortie)
+                      24 --|PV       |
                            +---------+
 ```
+- RESET = contact **NF** `Et07` : compteur remis à 0 dès qu'on n'est plus en E7.
+- Q et CV sont des **sorties** : rien à y mettre.
 
-### A4 – @++B D10 : +1 une seule fois en entrant en E8
+### A4 – @++B D10 : +1 une seule fois en entrant en E8 – façon du prof
+Comme son réseau ADD (POU LD_Compteur) : un **contact front montant (P)** directement devant le bloc ADD. Pas besoin de R_TRIG en ladder (le prof garde R_TRIG pour le ST).
 ```
-                  rtEt08
-               +----------+        +---------------+
-     Et08      |  R_TRIG  |        |      ADD      |
- |---] [-------|CLK      Q|--------|EN          ENO|
-               +----------+        |               |
-                      Cmpt_envel --|IN1         OUT|-- Cmpt_envel
-                               1 --|IN2            |
-                                   +---------------+
+                   +---------------+
+     Et08          |      ADD      |
+ |---]P[-----------|EN          ENO|
+                1 -|               |
+       Cmpt_envel -|            OUT|-- Cmpt_envel
+                   +---------------+
 ```
+- `]P[` = contact qui laisse passer **un seul scan** quand Et08 passe de 0 à 1 (le « @ » du grafcet).
+- Pour l'obtenir : insérer un contact `Et08`, puis clic droit sur le contact → **Front montant** (ou contact « P » dans la Boîte à outils).
 
 ### A5 – Remise à 0 du compteur de passages (nouveau cycle = E0)
 ```
