@@ -3,6 +3,9 @@
 ## Contexte
 Projet de session Ma5 « Distribution et tri Modjo 2 » (Olivier Berthiaume, Matteo Cardenas), remise le 5 janvier 2027. Le design est déjà fait dans `machine-software-notes/projet-ma5/conception.md` (branche `claude/eager-franklin-wmcnh5`). Il reste à le programmer dans Machine Expert Logic Builder, à le compiler et à le simuler.
 **Blocage :** cette session cloud ne peut pas joindre le PC (DESKTOP-2O0MAU4). Le PC ne sert pas les dossiers 3-TravailCode et Machine Expert aux sessions cloud. **Décision de l'utilisateur :** le travail dans Machine Expert se fera dans une **session Claude ouverte sur le PC**, à partir de ce plan.
+**Mise à jour (2026-12-22) :** Machine Expert est déjà ouvert sur le PC avec `exercice_5.new.project`. Choix de l'utilisateur :
+- **Exécutant :** une session Claude Desktop **locale** (environnement « Local », contrôle de l'ordinateur activé), qui pilote ce Machine Expert déjà ouvert. Cette session cloud ne fait que tenir le plan à jour.
+- **Projet :** on part d'un **projet neuf**. Dans le Machine Expert ouvert : Fichier > Nouveau projet → `Ma5_Montage2.project` dans 3-TravailCode. **exercice_5.new.project ne doit être ni modifié ni enregistré** : s'il demande « Enregistrer les modifications ? », répondre Non.
 
 ## Décisions prises (2026-12-22)
 - Modes `b_Init`, `b_Auto`, `b_Manuel` = **variables IHM dans la GVL** (forcées en simulation). Module_3 : seulement I0 = `b_Depart`.
@@ -18,10 +21,10 @@ Projet de session Ma5 « Distribution et tri Modjo 2 » (Olivier Berthiaume, Mat
 - Toute décision absente de conception.md → **demander avant**.
 
 ## Étape 0 – dans cette session cloud (après approbation)
-Copier ce plan dans `machine-software-notes/projet-ma5/plan-programme.md` sur la branche `claude/quirky-hawking-220dsw`, puis le pousser. La session PC pourra ainsi le lire (ou l'utilisateur le collera).
+Copier ce plan dans `machine-software-notes/projet-ma5/plan-programme.md` sur la branche `claude/quirky-hawking-220dsw`, puis le pousser (fait le 2026-12-22 ; à refaire avec cette mise à jour). Donner ensuite à l'utilisateur le message à coller dans la session locale.
 
 ## Étape 1 – Projet neuf
-Fichier > Nouveau projet > Projet standard. Contrôleur **TM241CE24R** (firmware le plus récent proposé), nom `Ma5_Montage2`, emplacement **3-TravailCode** → `Ma5_Montage2.project`.
+Dans la fenêtre Machine Expert déjà ouverte (barre des tâches) : Fichier > Nouveau projet > Projet standard. Contrôleur **TM241CE24R** (firmware le plus récent proposé), nom `Ma5_Montage2`, emplacement **3-TravailCode** → `Ma5_Montage2.project`.
 IO_Bus > Ajouter appareil : **TM3DI16** (Module_1), **TM3DQ16R** (Module_2), **TM3DI16** (Module_3). Noter les adresses attribuées (conception.md prévoit %IX40.0… ; prendre celles que Machine Expert affiche). Ctrl+S.
 
 ## Étape 2 – I/O Mapping (onglet de chaque module, colonne Variable)
